@@ -76,6 +76,7 @@ object WordBankManager {
       val text = bytes.toString(Charsets.UTF_8)
       val parsed = parse(text)
       if (parsed.keys.containsAll(listOf("adult","suggestive","violence","graphic","drugs","alcohol","gambling")).not()) return false
+      if (parsed.values.any { it.isEmpty() }) return false
 
       val target = File(context.filesDir, "wordbank.json")
       val temp = File(context.filesDir, "wordbank.json.tmp")
