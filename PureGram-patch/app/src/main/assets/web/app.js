@@ -30,15 +30,47 @@ const T = {
     categories:'Selectable categories'
   }
 };
-let lang='fa', tab='home';
+let lang='fa', tab='home', setupStep=0;
 const $=id=>document.getElementById(id);
 const categories=[
   {id:'adult',supported:true}, {id:'suggestive',supported:true},
   {id:'violence',supported:false}, {id:'graphic',supported:false},
   {id:'drugs',supported:false}, {id:'alcohol',supported:false}, {id:'gambling',supported:false}
 ];
+function renderSetup(s,t){
+  document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+  const title=lang==='fa'?'راه‌اندازی اولیه PureGram':'Set up PureGram';
+  const intro=lang==='fa'?'برای کارکرد فیلتر، این بررسی‌ها و دسترسی‌ها لازم‌اند. همه‌چیز روی همین گوشی انجام می‌شود.':'PureGram needs these checks and permissions. Processing stays on this device.';
+  const modelLabel=lang==='fa'?'مدل تشخیص تصویر (داخل APK)':'Image classifier (bundled in APK)';
+  const ocrLabel=lang==='fa'?'مدل خواندن متن فارسی و انگلیسی':'Persian/English OCR models';
+  const androidLabel=lang==='fa'?'اندروید ۱۱ یا بالاتر':'Android 11 or later';
+  const accessLabel=lang==='fa'?'دسترسی‌پذیری PureGram':'PureGram accessibility service';
+  const explain=lang==='fa'?'این دسترسی برای دیدن محتوای قابل‌مشاهده در اینستاگرام و یوتیوب و نمایش پوشش روی آن لازم است. اندروید صفحه فعال را موقتاً برای بررسی محلی در اختیار سرویس می‌گذارد. هیچ تصویر یا متنی ارسال یا ذخیره نمی‌شود. فقط اگر خودت تأیید کنی فعال می‌شود.':'This permission lets PureGram inspect visible Instagram and YouTube content and show its cover. Android provides the active screen temporarily for on-device processing. Nothing is uploaded or saved. It is enabled only after your confirmation.';
+  const ok='✓', no='✕';
+  const status=(v)=>v?'<b class="good">✓</b>':'<b class="bad">✕</b>';
+  const content=setupStep===0
+    ? `<section class="hero"><div class="mark">◈</div><h2>${title}</h2><p>${intro}</p><p class="hint">${lang==='fa'?'اینستاگرام و یوتیوب پشتیبانی می‌شوند. مدل‌های پایه همراه برنامه نصب می‌شوند و دانلود جداگانه ندارند.':'Instagram and YouTube are supported. Core models ship with the app; no separate download is needed.'}</p><button id="setupNext" class="primary">${lang==='fa'?'شروع بررسی':'Start checks'}</button></section>`
+    : `<section><h2>${lang==='fa'?'بررسی گوشی و مدل‌ها':'Device and model checks'}</h2>
+      <p>${status(s.supported)} ${androidLabel} — Android ${s.androidVersion}</p>
+      <p>${status(s.model)} ${modelLabel}</p>
+      <p>${status(s.ocrModels)} ${ocrLabel} ${s.ocrModels?'':(lang==='fa'?'(خواندن متن در دسترس نیست؛ فیلتر تصویر همچنان قابل استفاده است)':'(text reading unavailable; image filtering can still work)')}</p>
+      <p>${status(s.access)} ${accessLabel}</p>
+      <p class="hint">${explain}</p>
+      ${!s.access?`<button id="setupGrant" class="primary">${lang==='fa'?'رفتن به تنظیمات دسترسی':'Open accessibility settings'}</button>`:''}
+      ${setupStep===1?`<button id="setupNext">${lang==='fa'?'مرحله بعد':'Continue'}</button>`:''}
+      ${s.access&&s.model&&s.supported?`<button id="setupFinish" class="primary">${lang==='fa'?'پایان و ورود به برنامه':'Finish setup'}</button>`:''}
+      ${!s.supported?`<p class="hint">${lang==='fa'?'این نسخه برای فیلتر زنده به اندروید ۱۱ یا بالاتر نیاز دارد.':'Live filtering requires Android 11 or later.'}</p>`:''}
+      ${!s.model?`<p class="hint">${lang==='fa'?'مدل اصلی پیدا نشد. نصب APK را دوباره انجام بده.':'The image model is missing. Reinstall the APK.'}</p>`:''}
+    </section>`;
+  $('view').innerHTML=content;
+  $('nav').innerHTML='';
+  if($('setupNext'))$('setupNext').onclick=()=>{setupStep=1;render()};
+  if($('setupGrant'))$('setupGrant').onclick=()=>Native.grant();
+  if($('setupFinish'))$('setupFinish').onclick=()=>{if(Native.completeSetup()){tab='home';render()}else render()};
+}
 function render(){
   const s=JSON.parse(Native.state()), t=T[lang];
+  if(!s.setupComplete){renderSetup(s,t);return;}
   document.documentElement.dir=lang==='fa'?'rtl':'ltr';
   const ready=s.model&&s.supported&&s.access, on=ready&&s.enabled;
   const status=!s.supported?t.old:!s.model?t.noModel:!s.access?t.noAccess:on?t.on:t.off;
@@ -62,3 +94,6 @@ document.addEventListener('change',e=>{
   if(e.target.dataset.category){Native.setCategory(e.target.dataset.category,e.target.checked);render()}
 });
 render();
+
+window.addEventListener('focus',()=>render());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
