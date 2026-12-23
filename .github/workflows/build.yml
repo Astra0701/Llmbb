@@ -35,6 +35,17 @@ jobs:
       - name: Download Persian and English OCR models
         working-directory: PureGram
         run: bash scripts/fetch_ocr_models.sh
+      - name: Enable network access for signed phrase-bank updates
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("PureGram/app/src/main/AndroidManifest.xml")
+          source = manifest.read_text()
+          permission = '    <uses-permission android:name="android.permission.INTERNET" />\\n'
+          if "android.permission.INTERNET" not in source:
+              source = source.replace("</manifest>", permission + "</manifest>")
+              manifest.write_text(source)
+          PY
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
