@@ -17,6 +17,37 @@ class FilterPreferences(context: Context) {
     get() = p.getBoolean("block_suggestive", true)
     set(v) { p.edit().putBoolean("block_suggestive", v).apply() }
 
+  var blockViolence: Boolean
+    get() = p.getBoolean("block_violence", true)
+    set(v) { p.edit().putBoolean("block_violence", v).apply() }
+
+  var blockGraphic: Boolean
+    get() = p.getBoolean("block_graphic", true)
+    set(v) { p.edit().putBoolean("block_graphic", v).apply() }
+
+  var blockDrugs: Boolean
+    get() = p.getBoolean("block_drugs", true)
+    set(v) { p.edit().putBoolean("block_drugs", v).apply() }
+
+  var blockAlcohol: Boolean
+    get() = p.getBoolean("block_alcohol", true)
+    set(v) { p.edit().putBoolean("block_alcohol", v).apply() }
+
+  var blockGambling: Boolean
+    get() = p.getBoolean("block_gambling", true)
+    set(v) { p.edit().putBoolean("block_gambling", v).apply() }
+
+  val enabledTextCategories: Set<String>
+    get() = buildSet {
+      if (blockAdult) add("adult")
+      if (blockSuggestive) add("suggestive")
+      if (blockViolence) add("violence")
+      if (blockGraphic) add("graphic")
+      if (blockDrugs) add("drugs")
+      if (blockAlcohol) add("alcohol")
+      if (blockGambling) add("gambling")
+    }
+
   var blocked: Int
     get() = p.getInt("blocked", 0)
     set(v) { p.edit().putInt("blocked", v).apply() }
