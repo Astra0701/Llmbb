@@ -24,6 +24,9 @@ jobs:
           set -euo pipefail
           cp -R PureGram-patch/. PureGram/
           rm -f PureGram/app/src/main/java/app/puregram/ProtectedAppsManager.kt
+          rm -f PureGram/app/src/main/assets/models/nsfw.tflite
+          rm -f PureGram/app/src/main/assets/models/det/inference.onnx
+          rm -f PureGram/app/src/main/assets/models/rec/inference.onnx
       - name: Add PaddleOCR Android SDK source
         shell: bash
         run: |
@@ -32,9 +35,18 @@ jobs:
           mkdir -p PureGram/app/src/main/java/com/paddle/ocr
           cp -R /tmp/PaddleOCR/deploy/ppocr-android/ppocr-sdk/src/main/java/com/paddle/ocr/. PureGram/app/src/main/java/com/paddle/ocr/
           cp /tmp/PaddleOCR/LICENSE PureGram/PADDLEOCR-LICENSE
-      - name: Download Persian and English OCR models
-        working-directory: PureGram
-        run: bash scripts/fetch_ocr_models.sh
+      - name: Allow PaddleOCR to load verified models from app storage
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("PureGram/app/src/main/java/com/paddle/ocr/engine/ORTSessionManager.kt")
+          s = p.read_text()
+          old = '            context.assets.open(assetPath).use { it.readBytes() }'
+          new = '            val modelFile = java.io.File(assetPath)\n            if (modelFile.isFile) modelFile.readBytes() else context.assets.open(assetPath).use { it.readBytes() }'
+          if old not in s:
+              raise SystemExit("ORTSessionManager model-loading block not found")
+          p.write_text(s.replace(old, new))
+          PY
       - name: Enable network access for signed phrase-bank updates
         run: |
           python3 - <<'PY'
@@ -55,9 +67,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Download documented classifier model
-        working-directory: PureGram
-        run: bash scripts/fetch_model.sh
       - name: Upload restored source for editing
         uses: actions/upload-artifact@v4
         with:
