@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
   namespace = "app.puregram"; compileSdk = 35
-  defaultConfig { applicationId = "app.puregram"; minSdk = 26; targetSdk = 35; versionCode = 5; versionName = "0.5" }
+  defaultConfig { applicationId = "app.puregram"; minSdk = 26; targetSdk = 35; versionCode = 6; versionName = "0.6" }
   val ks = System.getenv("KEYSTORE_FILE")
   if (!ks.isNullOrEmpty()) {
     signingConfigs.create("release") {
