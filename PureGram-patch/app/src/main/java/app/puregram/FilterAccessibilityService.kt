@@ -127,7 +127,7 @@ class FilterAccessibilityService : AccessibilityService() {
     if (overlay.showing) return
     val root = activeRoot() ?: run { lastFrame = 0; return }
     if (root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.isEditable == true) return
-    if (prefs.blockAdult && VisibleTextDetector.shouldBlock(root)) {
+    if (VisibleTextDetector.shouldBlock(root, prefs.enabledTextCategories)) {
       blockCurrentContent(root)
       return
     }
@@ -156,14 +156,14 @@ class FilterAccessibilityService : AccessibilityService() {
   }
 
   private fun inspect(screen: Bitmap): Boolean {
-    if (prefs.blockAdult && inspectVisibleImageText(screen)) return true
+    if (prefs.enabledTextCategories.isNotEmpty() && inspectVisibleImageText(screen)) return true
     val classifier = model ?: return false
     val thumb = Bitmap.createScaledBitmap(screen, 32, 64, true)
     val pixels = IntArray(32 * 64)
     thumb.getPixels(pixels, 0, 32, 0, 0, 32, 64)
     if (thumb !== screen) thumb.recycle()
     val hash = 31 * pixels.contentHashCode() +
-      (if (prefs.blockAdult) 1 else 0) + (if (prefs.blockSuggestive) 2 else 0)
+      prefs.enabledTextCategories.hashCode()
     if (hash == lastFrame) return false
     lastFrame = hash
     val top = screen.height / 12
@@ -194,7 +194,7 @@ class FilterAccessibilityService : AccessibilityService() {
       val extracted = runBlocking {
         engine.recognize(input).results.filter { it.confidence >= 0.58f }.joinToString(" ") { it.text }
       }
-      VisibleTextDetector.shouldBlockText(extracted)
+      VisibleTextDetector.shouldBlockText(extracted, prefs.enabledTextCategories)
     } catch (_: Exception) { false }
     finally { if (scaled != null && scaled !== screen) scaled.recycle() }
   }
