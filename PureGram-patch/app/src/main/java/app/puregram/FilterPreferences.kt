@@ -21,6 +21,10 @@ class FilterPreferences(context: Context) {
     get() = p.getInt("blocked", 0)
     set(v) { p.edit().putInt("blocked", v).apply() }
 
+  var setupComplete: Boolean
+    get() = p.getBoolean("setup_complete", false)
+    set(v) { p.edit().putBoolean("setup_complete", v).apply() }
+
   companion object {
     const val INSTAGRAM_PACKAGE = "com.instagram.android"
     const val YOUTUBE_PACKAGE = "com.google.android.youtube"
