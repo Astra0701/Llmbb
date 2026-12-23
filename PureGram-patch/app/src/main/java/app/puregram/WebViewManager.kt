@@ -12,11 +12,11 @@ import org.json.JSONObject
 class WebViewManager(private val activity: Activity, private val web: WebView) {
   private val prefs = FilterPreferences(activity)
   private val permissions = PermissionManager(activity)
-  private val modelOk by lazy { runCatching { TfliteClassifier.load(activity)?.also { it.close() } != null }.getOrDefault(false) }
-  private val ocrModelsOk by lazy {
-    listOf("models/det/inference.onnx", "models/rec/inference.onnx", "models/rec/inference.yml")
-      .all { path -> runCatching { activity.assets.open(path).use { true } }.getOrDefault(false) }
-  }
+  private val modelOk: Boolean get() = ModelDownloadManager.available(activity)
+  private val ocrModelsOk: Boolean get() =
+    java.io.File(activity.filesDir, "models/det/inference.onnx").isFile &&
+    java.io.File(activity.filesDir, "models/rec/inference.onnx").isFile &&
+    runCatching { activity.assets.open("models/rec/inference.yml").use { true } }.getOrDefault(false)
 
   fun start() {
     web.settings.apply {
@@ -49,9 +49,19 @@ class WebViewManager(private val activity: Activity, private val web: WebView) {
     .put("androidVersion", Build.VERSION.RELEASE)
     .put("model", modelOk)
     .put("ocrModels", ocrModelsOk)
+    .put("modelDownloading", ModelDownloadManager.isDownloading)
+    .put("modelProgress", ModelDownloadManager.progress)
     .put("setupComplete", prefs.setupComplete)
     .put("demoAvailable", permissions.accessibilityOn())
     .toString()
+
+  @JavascriptInterface
+  fun downloadModels() {
+    Thread {
+      ModelDownloadManager.ensureModels(activity.applicationContext)
+      activity.runOnUiThread { web.evaluateJavascript("render()", null) }
+    }.start()
+  }
 
   @JavascriptInterface
   fun completeSetup(): Boolean {
