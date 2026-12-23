@@ -24,6 +24,17 @@ jobs:
           set -euo pipefail
           cp -R PureGram-patch/. PureGram/
           rm -f PureGram/app/src/main/java/app/puregram/ProtectedAppsManager.kt
+      - name: Add PaddleOCR Android SDK source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/PaddlePaddle/PaddleOCR.git /tmp/PaddleOCR
+          mkdir -p PureGram/app/src/main/java/com/paddle/ocr
+          cp -R /tmp/PaddleOCR/deploy/ppocr-android/ppocr-sdk/src/main/java/com/paddle/ocr/. PureGram/app/src/main/java/com/paddle/ocr/
+          cp /tmp/PaddleOCR/LICENSE PureGram/PADDLEOCR-LICENSE
+      - name: Download Persian and English OCR models
+        working-directory: PureGram
+        run: bash scripts/fetch_ocr_models.sh
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
