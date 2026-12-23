@@ -5,13 +5,13 @@ const T = {
     old:'برای بررسی صفحه به اندروید ۱۱ یا بالاتر نیاز است', noAccess:'مجوز دسترسی‌پذیری لازم است',
     grant:'فعال‌سازی دسترسی', start:'روشن‌کردن محافظت', stop:'خاموش‌کردن محافظت', count:'محتواهای پوشانده‌شده',
     instagram:'اکسپلور: پوشاندن محتوای نامناسب با اسکرین‌کپچر. ریلز: خروج از اینستاگرام و نمایش دکمه بازکردن دوباره. یوتیوب: پوشاندن محتوا.',
-    adult:'محتوای جنسی صریح', adultDesc:'تشخیص محتوای جنسی صریح و بزرگسال',
-    suggestive:'محتوای تحریک‌آمیز', suggestiveDesc:'اختیاری؛ احتمال خطای بیشتری دارد',
+    adult:'محتوای جنسی صریح', adultDesc:'بررسی متن فارسی و انگلیسی قابل‌مشاهده',
+    suggestive:'محتوای تحریک‌آمیز', suggestiveDesc:'عبارت‌های متنی مرتبط؛ احتمال خطا وجود دارد',
     violence:'خشونت', graphic:'تصاویر دلخراش', drugs:'مواد و دخانیات', alcohol:'الکل', gambling:'قمار',
-    later:'در مدل فعلی تشخیص این دسته وجود ندارد و غیرفعال است',
+    textOnly:'بررسی متن و نوشته‌های قابل‌مشاهده با OCR؛ تشخیص خود تصویر نیست',
     note:'لباس شنا، پوشش ورزشی، رقص، آرایش و عکس معمولی افراد به‌تنهایی محتوای صریح نیستند. گزینه تحریک‌آمیز جداگانه است.',
     priv:'بررسی تصویر و OCR صفحه فقط روی همین دستگاه و موقتاً در حافظه انجام می‌شود. متن فارسی و انگلیسی داخل تصویر با PaddleOCR استخراج می‌شود؛ هیچ تصویر یا متنی ذخیره یا ارسال نمی‌شود. چون تصویر صفحه بررسی می‌شود، ممکن است بخش‌های دیگری از صفحه اینستاگرام یا یوتیوب هم موقتاً پردازش شوند.',
-    info:'PureGram یک فیلتر کمکی و آزمایشی است، نه محافظت بی‌نقص. تصویر هر ۱٫۵ ثانیه بررسی می‌شود و OCR فارسی/انگلیسی تقریباً هر ۴٫۵ ثانیه یک فریم را می‌خواند. متن استخراج‌شده فقط با فهرست محدودی از عبارت‌های پر اطمینان مقایسه می‌شود؛ تحلیل معنایی پیشرفته یا تشخیص دامنه وب وجود ندارد. ممکن است نوشته‌های ریز، متحرک یا فریم‌هایی که بین نمونه‌برداری رد می‌شوند تشخیص داده نشوند.',
+    info:'PureGram یک فیلتر کمکی و آزمایشی است، نه محافظت بی‌نقص. OCR فارسی/انگلیسی تقریباً هر ۴٫۵ ثانیه یک فریم را می‌خواند و متن قابل‌دسترسی صفحه را هم بررسی می‌کند. هر هفت دسته با عبارت‌های مشخص فارسی و انگلیسی تطبیق داده می‌شوند؛ این تحلیل معنایی یا تشخیص تصویری نیست. نوشته‌های ریز، متحرک، مبهم یا فریم‌های بین نمونه‌برداری ممکن است از دست بروند.',
     categories:'دسته‌بندی‌های قابل تنظیم'
   },
   en: {
@@ -23,19 +23,18 @@ const T = {
     adult:'Explicit sexual content', adultDesc:'Explicit adult/sexual imagery',
     suggestive:'Suggestive content', suggestiveDesc:'Optional; may cause more false positives',
     violence:'Violence', graphic:'Graphic imagery', drugs:'Drugs and tobacco', alcohol:'Alcohol', gambling:'Gambling',
-    later:'No detector for this category is included; it remains disabled',
+    textOnly:'OCR text matching only; it does not classify the image itself',
     note:'Swimwear, sportswear, dancing, makeup and ordinary photos are not explicit content by themselves. Suggestive content is a separate filter.',
     priv:'Screen images and OCR are processed temporarily in memory on this device. PaddleOCR extracts Persian and English text locally; no image or text is saved or sent. Other visible parts of Instagram or YouTube may also be processed temporarily.',
-    info:'PureGram is an experimental assistive filter, not perfect protection. The image classifier samples screen regions every 1.5 seconds; PaddleOCR reads Persian/English text from about one captured frame every 4.5 seconds. Extracted text is matched against a small conservative phrase list, not an advanced semantic model. Website-domain detection is not included. Small, moving, or between-sample text can be missed.',
+    info:'PureGram is an experimental assistive filter, not perfect protection. PaddleOCR reads Persian/English text from about one captured frame every 4.5 seconds and also checks accessible on-screen text. All seven categories are matched against phrase lists; this is not semantic or visual image recognition. Small, moving, ambiguous, or between-sample text can be missed.',
     categories:'Selectable categories'
   }
 };
 let lang='fa', tab='home', setupStep=0;
 const $=id=>document.getElementById(id);
 const categories=[
-  {id:'adult',supported:true}, {id:'suggestive',supported:true},
-  {id:'violence',supported:false}, {id:'graphic',supported:false},
-  {id:'drugs',supported:false}, {id:'alcohol',supported:false}, {id:'gambling',supported:false}
+  {id:'adult'}, {id:'suggestive'}, {id:'violence'}, {id:'graphic'},
+  {id:'drugs'}, {id:'alcohol'}, {id:'gambling'}
 ];
 function renderSetup(s,t){
   document.documentElement.dir=lang==='fa'?'rtl':'ltr';
@@ -76,7 +75,7 @@ function render(){
   const pages={
     home:`<section class="hero"><div class="mark">◈</div><h2>${status}</h2><p>${t.instagram}</p>${ready?`<button id="power" class="primary">${on?t.stop:t.start}</button>`:''}${s.access?'':`<button id="grant">${t.grant}</button>`}</section>
       <section><strong>${t.count}: ${s.blocked}</strong></section><section><h2>${t.demo}</h2><p class="hint">${t.demoDesc}</p><button id="demo" ${s.demoAvailable?'':'disabled'}>${t.demo}</button></section>`,
-    filters:`<section><h2>${t.categories}</h2>${categories.map(c=>`<label class="choice ${c.supported?'':'unavailable'}"><span><strong>${t[c.id]}</strong><small>${c.supported?t[c.id+'Desc']:t.later}</small></span><input type="checkbox" data-category="${c.id}" ${c.supported&&s[c.id==='adult'?'blockAdult':'blockSuggestive']?'checked':''} ${c.supported?'':'disabled'}></label>`).join('')}
+    filters:`<section><h2>${t.categories}</h2>${categories.map(c=>`<label class="choice "><span><strong>${t[c.id]}</strong><small>${t[c.id+'Desc']||t.textOnly}</small></span><input type="checkbox" data-category="${c.id}" ${s['block'+c.id.charAt(0).toUpperCase()+c.id.slice(1)]?'checked':''}></label>`).join('')}
       <p class="hint">${t.note}</p></section>`,
     perms:`<section><h2>${t.perms}</h2><p>${s.access?'✓':'✕'} ${t.grant}</p><p>${s.model?'✓': '✕'} ${t.noModel}</p><p>${s.supported?'✓': '✕'} ${t.old}</p>${s.access?'':`<button id="grant">${t.grant}</button>`}</section>`,
     privacy:`<section><h2>${t.privacy}</h2>${t.priv}</section>`,
