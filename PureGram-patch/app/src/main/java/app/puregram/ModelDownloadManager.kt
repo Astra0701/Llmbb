@@ -28,10 +28,23 @@ object ModelDownloadManager {
   private const val REC_URL = "https://huggingface.co/vladadu/pp-ocrv5-arabic-mobile-onnx/resolve/main/arabic_PP-OCRv5_mobile_rec.onnx?download=true"
 
   fun available(context: Context): Boolean {
+    val file = File(context.filesDir, "models/nsfw.tflite")
+    return file.isFile && file.length() > 1_000_000
+  }
+
+  fun classifierReady(context: Context): Boolean =
+    valid(File(context.filesDir, "models/nsfw.tflite"), NSFW_SHA_FULL)
+
+  fun ocrAvailable(context: Context): Boolean {
     val root = File(context.filesDir, "models")
-    return File(root, "nsfw.tflite").let { it.isFile && it.length() > 1_000_000 } &&
-      File(root, "det/inference.onnx").let { it.isFile && it.length() > 1_000_000 } &&
+    return File(root, "det/inference.onnx").let { it.isFile && it.length() > 1_000_000 } &&
       File(root, "rec/inference.onnx").let { it.isFile && it.length() > 1_000_000 }
+  }
+
+  fun ocrReady(context: Context): Boolean {
+    val root = File(context.filesDir, "models")
+    return valid(File(root, "det/inference.onnx"), DET_SHA) &&
+      valid(File(root, "rec/inference.onnx"), REC_SHA)
   }
 
   fun ready(context: Context): Boolean {
