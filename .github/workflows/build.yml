@@ -1,0 +1,42 @@
+name: PureGram Android build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Restore project source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat .upload/part-*.b64 | base64 --decode > /tmp/puregram-source.tar.gz
+          tar -xzf /tmp/puregram-source.tar.gz
+          test -f PureGram/app/build.gradle.kts
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Download documented classifier model
+        working-directory: PureGram
+        run: bash scripts/fetch_model.sh
+      - name: Run unit tests and build debug APK
+        working-directory: PureGram
+        run: gradle testDebugUnitTest assembleDebug --stacktrace
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: puregram-apk
+          path: PureGram/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
