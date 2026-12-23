@@ -19,18 +19,18 @@ object VisibleTextDetector {
     raw.lowercase(Locale.ROOT)
       .replace('ي', 'ی').replace('ك', 'ک').replace('ۀ', 'ه').replace('ة', 'ه')
       .replace(Regex("[\\u064B-\\u065F\\u0670]"), "")
-      .replace('\\u200c', ' ').replace('\\u200f', ' ')
-      .replace(Regex("[^\\\\p{L}\\\\p{N}]+"), " ")
-      .replace(Regex("\\\\s+"), " ").trim()
+      .replace('\u200c', ' ').replace('\u200f', ' ')
+      .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+      .replace(Regex("\\s+"), " ").trim()
 
   fun matchedCategory(raw: String, enabled: Set<String>): String? {
     if (enabled.isEmpty() || raw.isBlank()) return null
-    val normalized = " ${normalize(raw)} "
+    val normalized = " \${normalize(raw)} "
     val bank = WordBankManager.phrases()
     return enabled.sorted().firstOrNull { category ->
       (bank[category].orEmpty() + fallback[category].orEmpty()).any { phrase ->
         val term = normalize(phrase)
-        term.isNotEmpty() && normalized.contains(" ${term} ")
+        term.isNotEmpty() && normalized.contains(" \${term} ")
       }
     }
   }
