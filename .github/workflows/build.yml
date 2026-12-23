@@ -60,10 +60,10 @@ jobs:
               raise SystemExit("OCR character dictionary is empty")
           dst = Path("PureGram/app/src/main/assets/models/rec/inference.yml")
           with dst.open("w", encoding="utf-8") as f:
-              f.write("PostProcess:\\n  name: CTCLabelDecode\\n  character_dict:\\n")
+              f.write("PostProcess:\n  name: CTCLabelDecode\n  character_dict:\n")
               for ch in chars:
                   if ch:
-                      f.write("    - " + json.dumps(ch, ensure_ascii=False) + "\\n")
+                      f.write("    - " + json.dumps(ch, ensure_ascii=False) + "\n")
           PY
       - name: Enable network access for model and phrase-bank downloads
         run: |
