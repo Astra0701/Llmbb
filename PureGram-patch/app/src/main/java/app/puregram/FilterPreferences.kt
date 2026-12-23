@@ -23,6 +23,8 @@ class FilterPreferences(context: Context) {
 
   companion object {
     const val INSTAGRAM_PACKAGE = "com.instagram.android"
+    const val YOUTUBE_PACKAGE = "com.google.android.youtube"
+    val PROTECTED_PACKAGES = setOf(INSTAGRAM_PACKAGE, YOUTUBE_PACKAGE)
     const val MODEL_THRESHOLD = 0.82f
   }
 }
