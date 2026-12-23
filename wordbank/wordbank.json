@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "language": ["fa", "en"],
+  "categories": {
+    "adult": ["پورن","محتوای پورن","فیلم پورن","سایت پورن","ویدئوی پورن","ویدیو پورن","محتوای بزرگسال","فیلم بزرگسال","ویدئوی بزرگسال","porn","porn video","porn videos","pornographic content","adult video","adult videos","explicit sexual content","xxx video","nsfw video"],
+    "suggestive": ["محتوای جنسی","صحنه جنسی","رقص اروتیک","رقص سکسی","sexual content","sexualized content","erotic content","sensual content"],
+    "violence": ["صحنه خشونت","خشونت شدید","درگیری مسلحانه","حمله مسلحانه","ضرب و شتم","violent attack","graphic violence","shooting scene","violent fight","war footage"],
+    "graphic": ["تصاویر دلخراش","صحنه دلخراش","محتوای گرافیکی","صحنه خونین","تصاویر خشن","graphic content","graphic imagery","gore","bloody scene","disturbing footage"],
+    "drugs": ["مواد مخدر","مصرف مواد","قاچاق مواد","فروش مواد","مواد روانگردان","drug use","illegal drugs","drug dealing","narcotics","cocaine","heroin","methamphetamine","سیگار کشیدن","دخانیات","تنباکو","smoking","tobacco","vaping","cigarette"],
+    "alcohol": ["نوشیدنی الکلی","مصرف الکل","مشروبات الکلی","فروش مشروبات","شراب خواری","alcohol consumption","alcoholic drinks","drinking alcohol","beer","wine","liquor"],
+    "gambling": ["قمار","شرط بندی","شرط‌بندی","سایت شرط بندی","کازینو","بازی کازینویی","online gambling","sports betting","betting site","casino","slot machine","poker for money"]
+  }
+}
