@@ -11,6 +11,16 @@ import android.view.accessibility.AccessibilityNodeInfo
 import java.util.concurrent.Executors
 
 class FilterAccessibilityService : AccessibilityService() {
+  companion object {
+    @Volatile private var activeService: FilterAccessibilityService? = null
+
+    fun showDemoOverlay(): Boolean {
+      val service = activeService ?: return false
+      service.main.post { service.overlay.showDemo() }
+      return true
+    }
+  }
+
   private val main = Handler(Looper.getMainLooper())
   private val worker = Executors.newSingleThreadExecutor()
   private lateinit var prefs: FilterPreferences
@@ -29,6 +39,7 @@ class FilterAccessibilityService : AccessibilityService() {
   override fun onServiceConnected() {
     prefs = FilterPreferences(this)
     overlay = OverlayManager(this)
+    activeService = this
     worker.execute { model = TfliteClassifier.load(this) }
     main.post(tick)
   }
@@ -47,6 +58,11 @@ class FilterAccessibilityService : AccessibilityService() {
     }
     val root = rootInActiveWindow ?: return
     if (root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.isEditable == true) return
+    if (prefs.blockAdult && VisibleTextDetector.shouldBlock(root)) {
+      overlay.show()
+      prefs.blocked = prefs.blocked + 1
+      return
+    }
 
     busy = true
     takeScreenshot(Display.DEFAULT_DISPLAY, worker, object : TakeScreenshotCallback {
@@ -126,6 +142,7 @@ class FilterAccessibilityService : AccessibilityService() {
   override fun onInterrupt() {}
 
   override fun onDestroy() {
+    if (activeService === this) activeService = null
     main.removeCallbacks(tick)
     if (::overlay.isInitialized) overlay.hide()
     worker.execute { model?.close(); model = null }
