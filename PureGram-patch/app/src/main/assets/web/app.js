@@ -60,7 +60,7 @@ function renderSetup(s,t){
       ${setupStep===1?`<button id="setupNext">${lang==='fa'?'مرحله بعد':'Continue'}</button>`:''}
       ${s.access&&s.model&&s.supported?`<button id="setupFinish" class="primary">${lang==='fa'?'پایان و ورود به برنامه':'Finish setup'}</button>`:''}
       ${!s.supported?`<p class="hint">${lang==='fa'?'این نسخه برای فیلتر زنده به اندروید ۱۱ یا بالاتر نیاز دارد.':'Live filtering requires Android 11 or later.'}</p>`:''}
-      ${!s.model?`<p class="hint">${lang==='fa'?'مدل اصلی پیدا نشد. نصب APK را دوباره انجام بده.':'The image model is missing. Reinstall the APK.'}</p>`:''}
+      ${!s.model?`<p class="hint">${lang==='fa'?'مدل‌ها هنوز دانلود نشده‌اند؛ از دکمه بالا دوباره تلاش کن.':'The models are not downloaded yet. Use the button above to retry.'}</p>`:''}
     </section>`;
   $('view').innerHTML=content;
   $('nav').innerHTML='';
