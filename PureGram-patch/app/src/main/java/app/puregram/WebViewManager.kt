@@ -37,6 +37,7 @@ class WebViewManager(private val activity: Activity, private val web: WebView) {
     .put("access", permissions.accessibilityOn())
     .put("supported", Build.VERSION.SDK_INT >= 30)
     .put("model", modelOk)
+    .put("demoAvailable", permissions.accessibilityOn())
     .toString()
 
   @JavascriptInterface
@@ -51,6 +52,9 @@ class WebViewManager(private val activity: Activity, private val web: WebView) {
       "suggestive" -> prefs.blockSuggestive = on
     }
   }
+
+  @JavascriptInterface
+  fun showDemo(): Boolean = permissions.accessibilityOn() && FilterAccessibilityService.showDemoOverlay()
 
   @JavascriptInterface
   fun grant() {
