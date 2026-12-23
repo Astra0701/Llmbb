@@ -9,7 +9,7 @@ const T = {
     suggestive:'محتوای تحریک‌آمیز', suggestiveDesc:'اختیاری؛ احتمال خطای بیشتری دارد',
     violence:'خشونت', graphic:'تصاویر دلخراش', drugs:'مواد و دخانیات', alcohol:'الکل', gambling:'قمار',
     later:'در مدل فعلی تشخیص این دسته وجود ندارد و غیرفعال است',
-    note:'لباس شنا، پوشش ورزشی، رقص، آرایش و عکس معمولی افراد به‌تنهایی محتوای صریح نیستند. گزینه تحریک‌آمیز جداگانه و پیش‌فرض خاموش است.',
+    note:'لباس شنا، پوشش ورزشی، رقص، آرایش و عکس معمولی افراد به‌تنهایی محتوای صریح نیستند. گزینه تحریک‌آمیز جداگانه است.',
     priv:'بررسی تصویر و OCR صفحه فقط روی همین دستگاه و موقتاً در حافظه انجام می‌شود. متن فارسی و انگلیسی داخل تصویر با PaddleOCR استخراج می‌شود؛ هیچ تصویر یا متنی ذخیره یا ارسال نمی‌شود. چون تصویر صفحه بررسی می‌شود، ممکن است بخش‌های دیگری از صفحه اینستاگرام یا یوتیوب هم موقتاً پردازش شوند.',
     info:'PureGram یک فیلتر کمکی و آزمایشی است، نه محافظت بی‌نقص. تصویر هر ۱٫۵ ثانیه بررسی می‌شود و OCR فارسی/انگلیسی تقریباً هر ۴٫۵ ثانیه یک فریم را می‌خواند. متن استخراج‌شده فقط با فهرست محدودی از عبارت‌های پر اطمینان مقایسه می‌شود؛ تحلیل معنایی پیشرفته یا تشخیص دامنه وب وجود ندارد. ممکن است نوشته‌های ریز، متحرک یا فریم‌هایی که بین نمونه‌برداری رد می‌شوند تشخیص داده نشوند.',
     categories:'دسته‌بندی‌های قابل تنظیم'
@@ -24,7 +24,7 @@ const T = {
     suggestive:'Suggestive content', suggestiveDesc:'Optional; may cause more false positives',
     violence:'Violence', graphic:'Graphic imagery', drugs:'Drugs and tobacco', alcohol:'Alcohol', gambling:'Gambling',
     later:'No detector for this category is included; it remains disabled',
-    note:'Swimwear, sportswear, dancing, makeup and ordinary photos are not explicit content by themselves. Suggestive content is separate and off by default.',
+    note:'Swimwear, sportswear, dancing, makeup and ordinary photos are not explicit content by themselves. Suggestive content is a separate filter.',
     priv:'Screen images and OCR are processed temporarily in memory on this device. PaddleOCR extracts Persian and English text locally; no image or text is saved or sent. Other visible parts of Instagram or YouTube may also be processed temporarily.',
     info:'PureGram is an experimental assistive filter, not perfect protection. The image classifier samples screen regions every 1.5 seconds; PaddleOCR reads Persian/English text from about one captured frame every 4.5 seconds. Extracted text is matched against a small conservative phrase list, not an advanced semantic model. Website-domain detection is not included. Small, moving, or between-sample text can be missed.',
     categories:'Selectable categories'
@@ -46,7 +46,6 @@ function renderSetup(s,t){
   const androidLabel=lang==='fa'?'اندروید ۱۱ یا بالاتر':'Android 11 or later';
   const accessLabel=lang==='fa'?'دسترسی‌پذیری PureGram':'PureGram accessibility service';
   const explain=lang==='fa'?'این دسترسی برای دیدن محتوای قابل‌مشاهده در اینستاگرام و یوتیوب و نمایش پوشش روی آن لازم است. اندروید صفحه فعال را موقتاً برای بررسی محلی در اختیار سرویس می‌گذارد. هیچ تصویر یا متنی ارسال یا ذخیره نمی‌شود. فقط اگر خودت تأیید کنی فعال می‌شود.':'This permission lets PureGram inspect visible Instagram and YouTube content and show its cover. Android provides the active screen temporarily for on-device processing. Nothing is uploaded or saved. It is enabled only after your confirmation.';
-  const ok='✓', no='✕';
   const status=(v)=>v?'<b class="good">✓</b>':'<b class="bad">✕</b>';
   const content=setupStep===0
     ? `<section class="hero"><div class="mark">◈</div><h2>${title}</h2><p>${intro}</p><p class="hint">${lang==='fa'?'اینستاگرام و یوتیوب پشتیبانی می‌شوند. مدل‌های پایه همراه برنامه نصب می‌شوند و دانلود جداگانه ندارند.':'Instagram and YouTube are supported. Core models ship with the app; no separate download is needed.'}</p><button id="setupNext" class="primary">${lang==='fa'?'شروع بررسی':'Start checks'}</button></section>`
@@ -81,7 +80,7 @@ function render(){
       <p class="hint">${t.note}</p></section>`,
     perms:`<section><h2>${t.perms}</h2><p>${s.access?'✓':'✕'} ${t.grant}</p><p>${s.model?'✓': '✕'} ${t.noModel}</p><p>${s.supported?'✓': '✕'} ${t.old}</p>${s.access?'':`<button id="grant">${t.grant}</button>`}</section>`,
     privacy:`<section><h2>${t.privacy}</h2>${t.priv}</section>`,
-    about:`<section><h2>PureGram 0.7</h2>${t.info}</section>`
+    about:`<section><h2>PureGram 0.8</h2>${t.info}</section>`
   };
   $('view').innerHTML=pages[tab];
   $('nav').innerHTML=['home','filters','perms','privacy','about'].map(k=>`<button data-tab="${k}" class="${k===tab?'on':''}">${t[k]}</button>`).join('');
