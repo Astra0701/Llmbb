@@ -50,7 +50,6 @@ class FilterAccessibilityService : AccessibilityService() {
     activeService = this
     worker.execute {
       WordBankManager.load(this)
-      runCatching { WordBankManager.update(this) }
       try { model = TfliteClassifier.load(this) } catch (_: Exception) { model = null }
       try {
         if (OpenCVUtils.init(this)) {
@@ -72,6 +71,7 @@ class FilterAccessibilityService : AccessibilityService() {
         // OCR is optional; image classification remains available.
       }
     }
+    worker.execute { runCatching { WordBankManager.update(applicationContext) } }
     main.post(tick)
   }
 
