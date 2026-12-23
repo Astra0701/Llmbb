@@ -12,11 +12,16 @@ import org.json.JSONObject
 class WebViewManager(private val activity: Activity, private val web: WebView) {
   private val prefs = FilterPreferences(activity)
   private val permissions = PermissionManager(activity)
-  private val modelOk by lazy { TfliteClassifier.load(activity)?.also { it.close() } != null }
+  private val modelOk by lazy { runCatching { TfliteClassifier.load(activity)?.also { it.close() } != null }.getOrDefault(false) }
+  private val ocrModelsOk by lazy {
+    listOf("models/det/inference.onnx", "models/rec/inference.onnx", "models/rec/inference.yml")
+      .all { path -> runCatching { activity.assets.open(path).use { true } }.getOrDefault(false) }
+  }
 
   fun start() {
     web.settings.apply {
       javaScriptEnabled = true
+      domStorageEnabled = true
       allowFileAccess = false
       allowContentAccess = false
       blockNetworkLoads = true
@@ -36,13 +41,23 @@ class WebViewManager(private val activity: Activity, private val web: WebView) {
     .put("blocked", prefs.blocked)
     .put("access", permissions.accessibilityOn())
     .put("supported", Build.VERSION.SDK_INT >= 30)
+    .put("androidVersion", Build.VERSION.RELEASE)
     .put("model", modelOk)
+    .put("ocrModels", ocrModelsOk)
+    .put("setupComplete", prefs.setupComplete)
     .put("demoAvailable", permissions.accessibilityOn())
     .toString()
 
   @JavascriptInterface
+  fun completeSetup(): Boolean {
+    val ready = Build.VERSION.SDK_INT >= 30 && permissions.accessibilityOn() && modelOk
+    if (ready) prefs.setupComplete = true
+    return ready
+  }
+
+  @JavascriptInterface
   fun setEnabled(on: Boolean) {
-    prefs.enabled = on && modelOk && Build.VERSION.SDK_INT >= 30 && permissions.accessibilityOn()
+    prefs.enabled = on && modelOk && Build.VERSION.SDK_INT >= 30 && permissions.accessibilityOn() && prefs.setupComplete
   }
 
   @JavascriptInterface
