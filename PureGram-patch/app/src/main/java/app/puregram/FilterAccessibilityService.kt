@@ -33,15 +33,15 @@ class FilterAccessibilityService : AccessibilityService() {
     main.post(tick)
   }
 
-  private fun instagramIsActive(): Boolean {
+  private fun protectedAppIsActive(): Boolean {
     val root = rootInActiveWindow ?: return false
-    return root.packageName?.toString() == FilterPreferences.INSTAGRAM_PACKAGE
+    return root.packageName?.toString() in FilterPreferences.PROTECTED_PACKAGES
   }
 
   private fun scan() {
     if (Build.VERSION.SDK_INT < 30 || busy || !prefs.enabled) return
     if (overlay.showing) return
-    if (!instagramIsActive()) {
+    if (!protectedAppIsActive()) {
       lastFrame = 0
       return
     }
@@ -65,7 +65,7 @@ class FilterAccessibilityService : AccessibilityService() {
         } finally {
           main.post {
             busy = false
-            if (flagged && prefs.enabled && instagramIsActive()) {
+            if (flagged && prefs.enabled && protectedAppIsActive()) {
               overlay.show()
               prefs.blocked = prefs.blocked + 1
             }
@@ -114,13 +114,13 @@ class FilterAccessibilityService : AccessibilityService() {
     val eventPackage = event.packageName?.toString()
     if (overlay.showing) {
       if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
-        eventPackage != FilterPreferences.INSTAGRAM_PACKAGE && eventPackage != packageName) {
+        eventPackage !in FilterPreferences.PROTECTED_PACKAGES && eventPackage != packageName) {
         overlay.hide()
         lastFrame = 0
       }
       return
     }
-    if (eventPackage == FilterPreferences.INSTAGRAM_PACKAGE) lastFrame = 0
+    if (eventPackage in FilterPreferences.PROTECTED_PACKAGES) lastFrame = 0
   }
 
   override fun onInterrupt() {}
