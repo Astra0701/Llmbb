@@ -38,6 +38,11 @@ class WebViewManager(private val activity: Activity, private val web: WebView) {
     .put("enabled", prefs.enabled)
     .put("blockAdult", prefs.blockAdult)
     .put("blockSuggestive", prefs.blockSuggestive)
+    .put("blockViolence", prefs.blockViolence)
+    .put("blockGraphic", prefs.blockGraphic)
+    .put("blockDrugs", prefs.blockDrugs)
+    .put("blockAlcohol", prefs.blockAlcohol)
+    .put("blockGambling", prefs.blockGambling)
     .put("blocked", prefs.blocked)
     .put("access", permissions.accessibilityOn())
     .put("supported", Build.VERSION.SDK_INT >= 30)
@@ -65,6 +70,11 @@ class WebViewManager(private val activity: Activity, private val web: WebView) {
     when (name) {
       "adult" -> prefs.blockAdult = on
       "suggestive" -> prefs.blockSuggestive = on
+      "violence" -> prefs.blockViolence = on
+      "graphic" -> prefs.blockGraphic = on
+      "drugs" -> prefs.blockDrugs = on
+      "alcohol" -> prefs.blockAlcohol = on
+      "gambling" -> prefs.blockGambling = on
     }
   }
 
