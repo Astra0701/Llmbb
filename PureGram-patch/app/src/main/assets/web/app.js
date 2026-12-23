@@ -4,7 +4,7 @@ const T = {
     on:'محافظت روشن است', off:'محافظت خاموش است', noModel:'مدل تشخیص در دسترس نیست؛ فیلتر کار نمی‌کند',
     old:'برای بررسی صفحه به اندروید ۱۱ یا بالاتر نیاز است', noAccess:'مجوز دسترسی‌پذیری لازم است',
     grant:'فعال‌سازی دسترسی', start:'روشن‌کردن محافظت', stop:'خاموش‌کردن محافظت', count:'محتواهای پوشانده‌شده',
-    instagram:'محافظت برای اینستاگرام و یوتیوب فعال می‌شود.',
+    instagram:'اکسپلور: پوشاندن محتوای نامناسب با اسکرین‌کپچر. ریلز: خروج از اینستاگرام و نمایش دکمه بازکردن دوباره. یوتیوب: پوشاندن محتوا.',
     adult:'محتوای جنسی صریح', adultDesc:'تشخیص محتوای جنسی صریح و بزرگسال',
     suggestive:'محتوای تحریک‌آمیز', suggestiveDesc:'اختیاری؛ احتمال خطای بیشتری دارد',
     violence:'خشونت', graphic:'تصاویر دلخراش', drugs:'مواد و دخانیات', alcohol:'الکل', gambling:'قمار',
@@ -19,7 +19,7 @@ const T = {
     on:'Protection is on', off:'Protection is off', noModel:'Classifier unavailable; filtering is inactive',
     old:'Screen scanning requires Android 11 or later', noAccess:'Accessibility permission required',
     grant:'Enable accessibility', start:'Turn protection on', stop:'Turn protection off', count:'Covered items',
-    instagram:'Protection works in Instagram and YouTube.',
+    instagram:'Explore: cover flagged content using screen capture. Reels: leave Instagram and show a clear reopen button. YouTube: cover flagged content.',
     adult:'Explicit sexual content', adultDesc:'Explicit adult/sexual imagery',
     suggestive:'Suggestive content', suggestiveDesc:'Optional; may cause more false positives',
     violence:'Violence', graphic:'Graphic imagery', drugs:'Drugs and tobacco', alcohol:'Alcohol', gambling:'Gambling',
@@ -81,7 +81,7 @@ function render(){
       <p class="hint">${t.note}</p></section>`,
     perms:`<section><h2>${t.perms}</h2><p>${s.access?'✓':'✕'} ${t.grant}</p><p>${s.model?'✓': '✕'} ${t.noModel}</p><p>${s.supported?'✓': '✕'} ${t.old}</p>${s.access?'':`<button id="grant">${t.grant}</button>`}</section>`,
     privacy:`<section><h2>${t.privacy}</h2>${t.priv}</section>`,
-    about:`<section><h2>PureGram 0.5</h2>${t.info}</section>`
+    about:`<section><h2>PureGram 0.7</h2>${t.info}</section>`
   };
   $('view').innerHTML=pages[tab];
   $('nav').innerHTML=['home','filters','perms','privacy','about'].map(k=>`<button data-tab="${k}" class="${k===tab?'on':''}">${t[k]}</button>`).join('');
