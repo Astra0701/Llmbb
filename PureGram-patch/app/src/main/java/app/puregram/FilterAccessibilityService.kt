@@ -49,6 +49,8 @@ class FilterAccessibilityService : AccessibilityService() {
     overlay = OverlayManager(this)
     activeService = this
     worker.execute {
+      WordBankManager.load(this)
+      runCatching { WordBankManager.update(this) }
       try { model = TfliteClassifier.load(this) } catch (_: Exception) { model = null }
       try {
         if (OpenCVUtils.init(this)) {
