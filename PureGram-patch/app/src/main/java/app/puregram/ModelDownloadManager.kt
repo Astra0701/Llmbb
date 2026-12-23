@@ -20,13 +20,19 @@ object ModelDownloadManager {
     private set
   private val lock = Any()
 
-  private const val NSFW_SHA = "380f98f796fab40"
   private const val NSFW_SHA_FULL = "380f98f7685f9d8a386f8cc595b6dfcb972989aae3d1b8b270d3a4a5b96fab40"
   private const val DET_SHA = "c8d9b07063420ce5365c74e42532de48238feeeedcdb7a330b195708bc38a93f"
   private const val REC_SHA = "4e2f4ae42104e1b272463966c56ddafa3c6ad98ce9d8c7ed765ce66666ea13e1"
   private const val NSFW_URL = "https://github.com/GantMan/nsfw_model/releases/download/1.2.0/mobilenet_v2_140_224.1.zip"
   private const val DET_URL = "https://huggingface.co/vladadu/pp-ocrv5-arabic-mobile-onnx/resolve/main/PP-OCRv5_mobile_det.onnx?download=true"
   private const val REC_URL = "https://huggingface.co/vladadu/pp-ocrv5-arabic-mobile-onnx/resolve/main/arabic_PP-OCRv5_mobile_rec.onnx?download=true"
+
+  fun available(context: Context): Boolean {
+    val root = File(context.filesDir, "models")
+    return File(root, "nsfw.tflite").let { it.isFile && it.length() > 1_000_000 } &&
+      File(root, "det/inference.onnx").let { it.isFile && it.length() > 1_000_000 } &&
+      File(root, "rec/inference.onnx").let { it.isFile && it.length() > 1_000_000 }
+  }
 
   fun ready(context: Context): Boolean {
     val root = File(context.filesDir, "models")
@@ -115,15 +121,16 @@ object ModelDownloadManager {
   private fun downloadTo(address: String, target: File, maxBytes: Int): Boolean {
     var connection: HttpURLConnection? = null
     return try {
-      connection = (URL(address).openConnection() as HttpURLConnection).apply {
+      val activeConnection = (URL(address).openConnection() as HttpURLConnection).apply {
         connectTimeout = 15000
         readTimeout = 30000
         requestMethod = "GET"
         instanceFollowRedirects = true
         setRequestProperty("User-Agent", "PureGram-Android")
       }
-      if (connection.responseCode != 200) return false
-      connection.inputStream.use { input ->
+      connection = activeConnection
+      if (activeConnection.responseCode != 200) return false
+      activeConnection.inputStream.use { input ->
         FileOutputStream(target).use { output ->
           val buffer = ByteArray(16 * 1024)
           var total = 0
