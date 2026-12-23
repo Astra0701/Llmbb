@@ -9,9 +9,6 @@ android {
     targetSdk = 35
     versionCode = 9
     versionName = "0.9"
-    // The target phone class is 64-bit ARM. Excluding unused ABIs removes
-    // x86, x86_64 and 32-bit ARM native payloads from this APK.
-    ndk { abiFilters += listOf("arm64-v8a") }
   }
 
   // Produce a single installable APK containing only arm64-v8a native code.
