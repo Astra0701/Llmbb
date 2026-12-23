@@ -1,6 +1,13 @@
-# PureGram 0.5
+# PureGram 0.6
 
 PureGram is an experimental, on-device Android content-filtering prototype. Its interface is built with HTML/CSS/JavaScript in a local WebView; the Android AccessibilityService captures and samples the visible screen and a TensorFlow Lite model classifies image regions.
+
+## Changes in 0.6
+
+- Added a first-launch setup wizard that checks Android compatibility, the bundled image classifier, optional OCR assets, and Accessibility permission.
+- Added a clear explanation before opening Android Accessibility settings. The user must enable the service manually; the app never enables sensitive access silently.
+- Setup completion is stored locally. If permission is later revoked, protection cannot be enabled until it is restored.
+- Core models are packaged in the APK; there is no separate heavy model download during first launch.
 
 ## Changes in 0.5
 
