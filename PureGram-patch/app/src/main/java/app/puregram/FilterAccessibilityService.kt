@@ -35,7 +35,7 @@ class FilterAccessibilityService : AccessibilityService() {
 
   private fun protectedAppIsActive(): Boolean {
     val root = rootInActiveWindow ?: return false
-    return root.packageName?.toString() in FilterPreferences.PROTECTED_PACKAGES
+    return root.packageName?.toString().orEmpty() in FilterPreferences.PROTECTED_PACKAGES
   }
 
   private fun scan() {
@@ -114,13 +114,13 @@ class FilterAccessibilityService : AccessibilityService() {
     val eventPackage = event.packageName?.toString()
     if (overlay.showing) {
       if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
-        eventPackage !in FilterPreferences.PROTECTED_PACKAGES && eventPackage != packageName) {
+        eventPackage.orEmpty() !in FilterPreferences.PROTECTED_PACKAGES && eventPackage != packageName) {
         overlay.hide()
         lastFrame = 0
       }
       return
     }
-    if (eventPackage in FilterPreferences.PROTECTED_PACKAGES) lastFrame = 0
+    if (eventPackage.orEmpty() in FilterPreferences.PROTECTED_PACKAGES) lastFrame = 0
   }
 
   override fun onInterrupt() {}
