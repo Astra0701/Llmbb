@@ -31,14 +31,15 @@ object WordBankManager {
   fun update(context: Context): Boolean {
     var connection: HttpURLConnection? = null
     return try {
-      connection = (URL(MANIFEST_URL).openConnection() as HttpURLConnection).apply {
+      val manifestConnection = (URL(MANIFEST_URL).openConnection() as HttpURLConnection).apply {
         connectTimeout = 7000
         readTimeout = 7000
         requestMethod = "GET"
         instanceFollowRedirects = false
       }
-      if (connection.responseCode != 200) return false
-      val manifestText = connection.inputStream.bufferedReader().use { it.readText() }
+      connection = manifestConnection
+      if (manifestConnection.responseCode != 200) return false
+      val manifestText = manifestConnection.inputStream.bufferedReader().use { it.readText() }
       val manifest = JSONObject(manifestText)
       val version = manifest.optInt("version", -1)
       val filename = manifest.optString("file")
