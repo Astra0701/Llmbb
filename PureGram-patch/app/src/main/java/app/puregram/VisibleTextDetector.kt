@@ -1,8 +1,6 @@
 package app.puregram
-
 import android.view.accessibility.AccessibilityNodeInfo
 import java.util.Locale
-
 /** Conservative phrase matching for OCR/accessibility text; not visual image recognition. */
 object VisibleTextDetector {
   private val fallback = mapOf(
@@ -14,29 +12,24 @@ object VisibleTextDetector {
     "alcohol" to listOf("نوشیدنی الکلی","مصرف الکل","مشروبات الکلی","فروش مشروبات","شراب خواری","alcohol consumption","alcoholic drinks","drinking alcohol","beer","wine","liquor"),
     "gambling" to listOf("قمار","شرط بندی","شرط‌بندی","سایت شرط بندی","کازینو","بازی کازینویی","online gambling","sports betting","betting site","casino","slot machine","poker for money")
   )
-
   private fun normalize(raw: String): String =
-    raw.lowercase(Locale.ROOT)
-      .replace('ي', 'ی').replace('ك', 'ک').replace('ۀ', 'ه').replace('ة', 'ه')
+    raw.lowercase(Locale.ROOT).replace('ي','ی').replace('ك','ک').replace('ۀ','ه').replace('ة','ه')
       .replace(Regex("[\\u064B-\\u065F\\u0670]"), "")
-      .replace('\u200c', ' ').replace('\u200f', ' ')
+      .replace('\u200c',' ').replace('\u200f',' ')
       .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
       .replace(Regex("\\s+"), " ").trim()
-
   fun matchedCategory(raw: String, enabled: Set<String>): String? {
     if (enabled.isEmpty() || raw.isBlank()) return null
-    val normalized = " \${normalize(raw)} "
+    val normalized = " " + normalize(raw) + " "
     val bank = WordBankManager.phrases()
     return enabled.sorted().firstOrNull { category ->
       (bank[category].orEmpty() + fallback[category].orEmpty()).any { phrase ->
         val term = normalize(phrase)
-        term.isNotEmpty() && normalized.contains(" \${term} ")
+        term.isNotEmpty() && normalized.contains(" " + term + " ")
       }
     }
   }
-
   fun shouldBlockText(raw: String, enabled: Set<String>): Boolean = matchedCategory(raw, enabled) != null
-
   fun shouldBlock(root: AccessibilityNodeInfo, enabled: Set<String>): Boolean {
     val text = StringBuilder()
     var visited = 0
