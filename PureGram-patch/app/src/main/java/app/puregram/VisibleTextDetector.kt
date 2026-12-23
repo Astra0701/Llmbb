@@ -4,7 +4,7 @@ import java.util.Locale
 /** Conservative phrase matching for OCR/accessibility text; not visual image recognition. */
 object VisibleTextDetector {
   private val fallback = mapOf(
-    "adult" to listOf("پورن","محتوای پورن","فیلم پورن","سایت پورن","ویدئوی پورن","ویدیو پورن","محتوای بزرگسال","فیلم بزرگسال","porn","porn video","pornographic content","adult video","explicit sexual content","xxx video","nsfw video"),
+    "adult" to listOf("پورن","محتوای پورن","فیلم پورن","سایت پورن","ویدئوی پورن","ویدیو پورن","محتوای بزرگسال","فیلم بزرگسال","porn","porn video","adult videos","pornographic content","adult video","explicit sexual content","xxx video","nsfw video"),
     "suggestive" to listOf("محتوای جنسی","صحنه جنسی","رقص اروتیک","رقص سکسی","sexual content","sexualized content","erotic content","sensual content"),
     "violence" to listOf("صحنه خشونت","خشونت شدید","درگیری مسلحانه","حمله مسلحانه","ضرب و شتم","violent attack","graphic violence","shooting scene","violent fight","war footage"),
     "graphic" to listOf("تصاویر دلخراش","صحنه دلخراش","محتوای گرافیکی","صحنه خونین","تصاویر خشن","graphic content","graphic imagery","gore","bloody scene","disturbing footage"),
