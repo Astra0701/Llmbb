@@ -14,7 +14,7 @@ class FilterPreferences(context: Context) {
     set(v) { p.edit().putBoolean("block_adult", v).apply() }
 
   var blockSuggestive: Boolean
-    get() = p.getBoolean("block_suggestive", false)
+    get() = p.getBoolean("block_suggestive", true)
     set(v) { p.edit().putBoolean("block_suggestive", v).apply() }
 
   var blocked: Int
