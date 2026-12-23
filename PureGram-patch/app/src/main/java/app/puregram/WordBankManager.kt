@@ -6,7 +6,8 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
-import java.util.concurrent.TimeUnit
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /** Downloads only phrase data. Screen images and OCR text are never uploaded. */
 object WordBankManager {
@@ -78,8 +79,7 @@ object WordBankManager {
       val target = File(context.filesDir, "wordbank.json")
       val temp = File(context.filesDir, "wordbank.json.tmp")
       temp.writeBytes(bytes)
-      if (target.exists() && !target.delete()) return false
-      if (!temp.renameTo(target)) return false
+      Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
       active = parsed
       true
     } catch (_: Exception) {
