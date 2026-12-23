@@ -50,9 +50,14 @@ class FilterAccessibilityService : AccessibilityService() {
     activeService = this
     worker.execute {
       WordBankManager.load(this)
-      try { model = TfliteClassifier.load(this) } catch (_: Exception) { model = null }
+      val modelsReady = runCatching { ModelDownloadManager.ensureModels(this) }.getOrDefault(false)
+      if (modelsReady) {
+        try { model = TfliteClassifier.load(this) } catch (_: Exception) { model = null }
+      } else {
+        model = null
+      }
       try {
-        if (OpenCVUtils.init(this)) {
+        if (modelsReady && OpenCVUtils.init(this)) {
           ocrEngine = runBlocking {
             PaddleOCR.create(
               context = this@FilterAccessibilityService,
@@ -61,8 +66,8 @@ class FilterAccessibilityService : AccessibilityService() {
                 detThresh = 0.30f, detBoxThresh = 0.60f, recScoreThresh = 0.58f, recBatchSize = 1
               ),
               engineConfig = EngineConfig(numThreads = 2),
-              detModelAssetPath = "models/det/inference.onnx",
-              recModelAssetPath = "models/rec/inference.onnx",
+              detModelAssetPath = java.io.File(filesDir, "models/det/inference.onnx").absolutePath,
+              recModelAssetPath = java.io.File(filesDir, "models/rec/inference.onnx").absolutePath,
               recConfigAssetPath = "models/rec/inference.yml"
             )
           }
