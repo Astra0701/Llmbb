@@ -1,4 +1,14 @@
-# PureGram 0.6
+# PureGram 0.7
+
+## Changes in 0.7
+
+- Instagram Explore and YouTube keep the matte screen-cover behavior after a positive detection.
+- When a positive detection occurs on an Instagram Reels viewer surface, PureGram sends Instagram to the background and displays a dedicated full-screen screen with a clear **Open Instagram again** button.
+- Reels routing uses conservative Accessibility hierarchy signals (viewer resource IDs or explicit viewer labels). If the Instagram layout does not expose a reliable Reels signal, PureGram falls back to the ordinary cover instead of forcing an exit.
+- Added unit tests for Reels surface routing.
+- This is not a force-stop: Android does not let an ordinary app force-stop another app without privileged access. PureGram uses the Accessibility Home action and an overlay.
+
+
 
 PureGram is an experimental, on-device Android content-filtering prototype. Its interface is built with HTML/CSS/JavaScript in a local WebView; the Android AccessibilityService captures and samples the visible screen and a TensorFlow Lite model classifies image regions.
 
