@@ -10,13 +10,16 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 
-/** Full-screen matte safety cover. Android system navigation remains available. */
+/** Full-screen matte cover. Android system navigation remains available. */
 class OverlayManager(private val service: AccessibilityService) {
   private val wm = service.getSystemService(WindowManager::class.java)
   private var view: LinearLayout? = null
   val showing get() = view != null
 
-  fun show() {
+  fun show() = showCover(demo = false)
+  fun showDemo() = showCover(demo = true)
+
+  private fun showCover(demo: Boolean) {
     if (showing) return
     val box = LinearLayout(service).apply {
       orientation = LinearLayout.VERTICAL
@@ -24,11 +27,19 @@ class OverlayManager(private val service: AccessibilityService) {
       setPadding(32, 32, 32, 32)
       setBackgroundColor(Color.rgb(8, 10, 9))
       addView(TextView(service).apply {
-        text = "این محتوا پنهان شد\nمحتوای نامناسب تشخیص داده شد"
+        text = if (demo) "پیش‌نمایش پوشش PureGram\nاین فقط یک آزمایش نمایشی است"
+          else "این محتوا پنهان شد\nمحتوای نامناسب تشخیص داده شد"
         textSize = 21f
         gravity = Gravity.CENTER
         setTextColor(Color.WHITE)
       }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 24 })
+      if (demo) {
+        addView(Button(service).apply {
+          text = "پایان آزمایش"
+          isAllCaps = false
+          setOnClickListener { hide() }
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 10 })
+      }
       addView(Button(service).apply {
         text = "بازگشت به صفحه اصلی"
         isAllCaps = false
