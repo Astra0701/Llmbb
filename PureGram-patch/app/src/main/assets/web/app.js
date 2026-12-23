@@ -80,7 +80,7 @@ function render(){
       <p class="hint">${t.note}</p></section>`,
     perms:`<section><h2>${t.perms}</h2><p>${s.access?'✓':'✕'} ${t.grant}</p><p>${s.model?'✓': '✕'} ${t.noModel}</p><p>${s.supported?'✓': '✕'} ${t.old}</p>${s.access?'':`<button id="grant">${t.grant}</button>`}</section>`,
     privacy:`<section><h2>${t.privacy}</h2>${t.priv}</section>`,
-    about:`<section><h2>PureGram 0.8</h2>${t.info}</section>`
+    about:`<section><h2>PureGram 0.9</h2>${t.info}</section>`
   };
   $('view').innerHTML=pages[tab];
   $('nav').innerHTML=['home','filters','perms','privacy','about'].map(k=>`<button data-tab="${k}" class="${k===tab?'on':''}">${t[k]}</button>`).join('');
