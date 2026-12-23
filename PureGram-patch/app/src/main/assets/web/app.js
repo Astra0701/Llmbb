@@ -51,6 +51,8 @@ function renderSetup(s,t){
     : `<section><h2>${lang==='fa'?'بررسی گوشی و مدل‌ها':'Device and model checks'}</h2>
       <p>${status(s.supported)} ${androidLabel} — Android ${s.androidVersion}</p>
       <p>${status(s.model)} ${modelLabel}</p>
+      ${!s.modelDownloading&&(!s.model||!s.ocrModels)?'<button id="setupDownload" class="primary">'+t.downloadModels+'</button>':''}
+      ${s.modelDownloading?'<p class="hint">'+t.downloading+': '+s.modelProgress+'%</p>':''}
       <p>${status(s.ocrModels)} ${ocrLabel} ${s.ocrModels?'':(lang==='fa'?'(خواندن متن در دسترس نیست؛ فیلتر تصویر همچنان قابل استفاده است)':'(text reading unavailable; image filtering can still work)')}</p>
       <p>${status(s.access)} ${accessLabel}</p>
       <p class="hint">${explain}</p>
