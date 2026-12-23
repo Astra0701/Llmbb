@@ -8,6 +8,11 @@ import android.os.Looper
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import com.paddle.ocr.EngineConfig
+import com.paddle.ocr.PaddleOCR
+import com.paddle.ocr.PaddleOCRConfig
+import com.paddle.ocr.util.OpenCVUtils
+import kotlinx.coroutines.runBlocking
 import java.util.concurrent.Executors
 
 class FilterAccessibilityService : AccessibilityService() {
@@ -26,6 +31,8 @@ class FilterAccessibilityService : AccessibilityService() {
   private lateinit var prefs: FilterPreferences
   private lateinit var overlay: OverlayManager
   private var model: Classifier? = null
+  @Volatile private var ocrEngine: PaddleOCR? = null
+  private var ocrFrameCounter = 0
   private var busy = false
   @Volatile private var lastFrame = 0
 
@@ -40,7 +47,33 @@ class FilterAccessibilityService : AccessibilityService() {
     prefs = FilterPreferences(this)
     overlay = OverlayManager(this)
     activeService = this
-    worker.execute { model = TfliteClassifier.load(this) }
+    worker.execute {
+      model = TfliteClassifier.load(this)
+      try {
+        if (OpenCVUtils.init(this)) {
+          ocrEngine = runBlocking {
+            PaddleOCR.create(
+              context = this@FilterAccessibilityService,
+              config = PaddleOCRConfig(
+                detLimitSideLen = 960,
+                detLimitType = "max",
+                detMaxSideLimit = 1280,
+                detThresh = 0.30f,
+                detBoxThresh = 0.60f,
+                recScoreThresh = 0.58f,
+                recBatchSize = 1
+              ),
+              engineConfig = EngineConfig(numThreads = 2),
+              detModelAssetPath = "models/det/inference.onnx",
+              recModelAssetPath = "models/rec/inference.onnx",
+              recConfigAssetPath = "models/rec/inference.yml"
+            )
+          }
+        }
+      } catch (_: Exception) {
+        // OCR stays unavailable if its local models fail to load.
+      }
+    }
     main.post(tick)
   }
 
@@ -96,6 +129,7 @@ class FilterAccessibilityService : AccessibilityService() {
   }
 
   private fun inspect(screen: Bitmap): Boolean {
+    if (prefs.blockAdult && inspectVisibleImageText(screen)) return true
     val classifier = model ?: return false
     val thumb = Bitmap.createScaledBitmap(screen, 32, 64, true)
     val pixels = IntArray(32 * 64)
@@ -125,6 +159,41 @@ class FilterAccessibilityService : AccessibilityService() {
     }
   }
 
+  /**
+   * OCR runs on one out of every three captured frames to limit CPU and battery use.
+   * The captured frame is processed locally and is never persisted or uploaded.
+   */
+  private fun inspectVisibleImageText(screen: Bitmap): Boolean {
+    val engine = ocrEngine ?: return false
+    ocrFrameCounter++
+    if (ocrFrameCounter % 3 != 0) return false
+    var input = screen
+    var scaled: Bitmap? = null
+    val maxSide = maxOf(screen.width, screen.height)
+    if (maxSide > 1280) {
+      val ratio = 1280f / maxSide
+      scaled = Bitmap.createScaledBitmap(
+        screen,
+        (screen.width * ratio).toInt().coerceAtLeast(1),
+        (screen.height * ratio).toInt().coerceAtLeast(1),
+        true
+      )
+      input = scaled
+    }
+    return try {
+      val extracted = runBlocking {
+        engine.recognize(input).results
+          .filter { it.confidence >= 0.58f }
+          .joinToString(" ") { it.text }
+      }
+      VisibleTextDetector.shouldBlockText(extracted)
+    } catch (_: Exception) {
+      false
+    } finally {
+      if (scaled != null && scaled !== screen) scaled.recycle()
+    }
+  }
+
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     if (event == null || !::overlay.isInitialized) return
     val eventPackage = event.packageName?.toString()
@@ -145,7 +214,12 @@ class FilterAccessibilityService : AccessibilityService() {
     if (activeService === this) activeService = null
     main.removeCallbacks(tick)
     if (::overlay.isInitialized) overlay.hide()
-    worker.execute { model?.close(); model = null }
+    worker.execute {
+      model?.close()
+      model = null
+      runCatching { runBlocking { ocrEngine?.release() } }
+      ocrEngine = null
+    }
     worker.shutdown()
     super.onDestroy()
   }
