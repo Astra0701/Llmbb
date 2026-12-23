@@ -50,14 +50,15 @@ class FilterAccessibilityService : AccessibilityService() {
     activeService = this
     worker.execute {
       WordBankManager.load(this)
-      val modelsReady = runCatching { ModelDownloadManager.ensureModels(this) }.getOrDefault(false)
-      if (modelsReady) {
+      runCatching { ModelDownloadManager.ensureModels(this) }
+      val classifierReady = ModelDownloadManager.classifierReady(this)
+      if (classifierReady) {
         try { model = TfliteClassifier.load(this) } catch (_: Exception) { model = null }
       } else {
         model = null
       }
       try {
-        if (modelsReady && OpenCVUtils.init(this)) {
+        if (ModelDownloadManager.ocrReady(this) && OpenCVUtils.init(this)) {
           ocrEngine = runBlocking {
             PaddleOCR.create(
               context = this@FilterAccessibilityService,
