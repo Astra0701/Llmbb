@@ -14,8 +14,7 @@ class WebViewManager(private val activity: Activity, private val web: WebView) {
   private val permissions = PermissionManager(activity)
   private val modelOk: Boolean get() = ModelDownloadManager.available(activity)
   private val ocrModelsOk: Boolean get() =
-    java.io.File(activity.filesDir, "models/det/inference.onnx").isFile &&
-    java.io.File(activity.filesDir, "models/rec/inference.onnx").isFile &&
+    ModelDownloadManager.ocrAvailable(activity) &&
     runCatching { activity.assets.open("models/rec/inference.yml").use { true } }.getOrDefault(false)
 
   fun start() {
