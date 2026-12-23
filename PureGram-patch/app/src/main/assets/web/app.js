@@ -64,7 +64,7 @@ function renderSetup(s,t){
     </section>`;
   $('view').innerHTML=content;
   $('nav').innerHTML='';
-  if($('setupNext'))$('setupNext').onclick=()=>{setupStep=1;render()};
+  if($('setupNext'))$('setupNext').onclick=()=>{setupStep=2;render()};
   if($('setupGrant'))$('setupGrant').onclick=()=>Native.grant();
   if($('setupFinish'))$('setupFinish').onclick=()=>{if(Native.completeSetup()){tab='home';render()}else render()};
 }
