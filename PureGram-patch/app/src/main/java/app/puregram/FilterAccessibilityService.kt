@@ -167,7 +167,7 @@ class FilterAccessibilityService : AccessibilityService() {
     val contentBottom = (screen.height - bottomInset).coerceAtLeast(contentTop + 1)
     val contentHeight = contentBottom - contentTop
     val cropWidth = screen.width
-    val cropHeight = minOf(contentHeight, (cropWidth * 1.35f).toInt()).coerceAtLeast(1)
+    val cropHeight = minOf(contentHeight, cropWidth).coerceAtLeast(1)
     val maxY = (contentBottom - cropHeight).coerceAtLeast(contentTop)
     val fractions = when (surface) {
       ScreenSurface.INSTAGRAM_REELS, ScreenSurface.YOUTUBE_SHORTS, ScreenSurface.INSTAGRAM_STORY -> listOf(0.08f, 0.30f, 0.52f, 0.70f)
