@@ -31,7 +31,7 @@ object ScreenSurfaceDetector {
 
   internal fun detect(pkg: String, ids: Collection<String>, descriptions: Collection<String>, texts: Collection<String>): ScreenSurface {
     val labels = ids + descriptions
-    fun hasId(vararg tokens: String) = ids.any { id -> tokens.any(id::contains) }
+    fun hasId(vararg tokens: String) = ids.any { id -> tokens.any { token -> id.contains(token) } }
     fun hasLabel(vararg tokens: String) = labels.any { value -> tokens.any { value == it || value.contains(it) } }
     val words = texts.toSet() + descriptions.toSet()
 
