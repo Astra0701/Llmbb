@@ -87,24 +87,8 @@ class FilterAccessibilityService : AccessibilityService() {
     return root
   }
 
-  private fun isInstagramReels(root: AccessibilityNodeInfo): Boolean {
-    if (root.packageName?.toString() != FilterPreferences.INSTAGRAM_PACKAGE) return false
-    val ids = ArrayList<String>()
-    val descriptions = ArrayList<String>()
-    val texts = ArrayList<String>()
-    val queue = ArrayDeque<AccessibilityNodeInfo>()
-    queue.add(root)
-    var visited = 0
-    while (queue.isNotEmpty() && visited < 350) {
-      val node = queue.removeFirst()
-      visited++
-      node.viewIdResourceName?.let(ids::add)
-      node.contentDescription?.toString()?.let(descriptions::add)
-      node.text?.toString()?.let(texts::add)
-      for (i in 0 until node.childCount) node.getChild(i)?.let(queue::addLast)
-    }
-    return InstagramSurfaceDetector.isReels(ids, descriptions, texts)
-  }
+  private fun isInstagramReels(root: AccessibilityNodeInfo): Boolean =
+    ScreenSurfaceDetector.detect(root) == ScreenSurface.INSTAGRAM_REELS
 
   private fun blockCurrentContent(root: AccessibilityNodeInfo) {
     val packageName = root.packageName?.toString().orEmpty()
@@ -139,6 +123,8 @@ class FilterAccessibilityService : AccessibilityService() {
       blockCurrentContent(root)
       return
     }
+    val surface = ScreenSurfaceDetector.detect(root)
+    if (surface == ScreenSurface.NON_CONTENT) return
     busy = true
     takeScreenshot(Display.DEFAULT_DISPLAY, worker, object : TakeScreenshotCallback {
       override fun onSuccess(shot: ScreenshotResult) {
@@ -148,7 +134,7 @@ class FilterAccessibilityService : AccessibilityService() {
           val bitmap = Bitmap.wrapHardwareBuffer(hardware, shot.colorSpace)?.copy(Bitmap.Config.ARGB_8888, false)
           hardware.close()
           if (bitmap != null) {
-            try { flagged = inspect(bitmap) } finally { bitmap.recycle() }
+            try { flagged = inspect(bitmap, surface) } finally { bitmap.recycle() }
           }
         } catch (_: Exception) {
           // Screen content is never logged.
@@ -163,23 +149,34 @@ class FilterAccessibilityService : AccessibilityService() {
     })
   }
 
-  private fun inspect(screen: Bitmap): Boolean {
+  private fun inspect(screen: Bitmap, surface: ScreenSurface): Boolean {
     if (prefs.enabledTextCategories.isNotEmpty() && inspectVisibleImageText(screen)) return true
     val classifier = model ?: return false
     val thumb = Bitmap.createScaledBitmap(screen, 32, 64, true)
     val pixels = IntArray(32 * 64)
     thumb.getPixels(pixels, 0, 32, 0, 0, 32, 64)
     if (thumb !== screen) thumb.recycle()
-    val hash = 31 * pixels.contentHashCode() +
-      prefs.enabledTextCategories.hashCode()
+    val hash = 31 * pixels.contentHashCode() + 31 * prefs.enabledTextCategories.hashCode() + surface.ordinal
     if (hash == lastFrame) return false
     lastFrame = hash
-    val top = screen.height / 12
-    val regionHeight = screen.height - 2 * top
-    val side = minOf(screen.width, regionHeight)
-    return (0..2).any { index ->
-      val y = top + index * (regionHeight - side) / 2
-      val tile = Bitmap.createBitmap(screen, (screen.width - side) / 2, y, side, side)
+
+    // Sample overlapping media regions to improve coverage of portrait and landscape video screens.
+    val topInset = (screen.height * 0.07f).toInt()
+    val bottomInset = (screen.height * 0.13f).toInt()
+    val contentTop = topInset.coerceAtMost(screen.height - 1)
+    val contentBottom = (screen.height - bottomInset).coerceAtLeast(contentTop + 1)
+    val contentHeight = contentBottom - contentTop
+    val cropWidth = screen.width
+    val cropHeight = minOf(contentHeight, (cropWidth * 1.35f).toInt()).coerceAtLeast(1)
+    val maxY = (contentBottom - cropHeight).coerceAtLeast(contentTop)
+    val fractions = when (surface) {
+      ScreenSurface.INSTAGRAM_REELS, ScreenSurface.YOUTUBE_SHORTS, ScreenSurface.INSTAGRAM_STORY -> listOf(0.08f, 0.30f, 0.52f, 0.70f)
+      ScreenSurface.YOUTUBE_WATCH -> listOf(0.12f, 0.42f, 0.70f)
+      else -> listOf(0.10f, 0.34f, 0.58f, 0.76f)
+    }
+    return fractions.any { fraction ->
+      val y = (contentTop + (maxY - contentTop) * fraction).toInt().coerceIn(contentTop, maxY)
+      val tile = Bitmap.createBitmap(screen, 0, y, cropWidth, cropHeight)
       try {
         FilterPolicy.shouldBlock(classifier.classify(tile), FilterPreferences.MODEL_THRESHOLD, prefs.blockAdult, prefs.blockSuggestive)
       } finally { tile.recycle() }
