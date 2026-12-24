@@ -1,7 +1,7 @@
 const T = {
   fa: {
     home:'خانه', filters:'فیلترها', perms:'مجوزها', privacy:'حریم خصوصی', about:'درباره', demo:'آزمایش پوشش', demoDesc:'نمایش پوشش مات بدون نیاز به اینستاگرام یا یوتیوب', demoUnavailable:'برای آزمایش، ابتدا دسترسی‌پذیری PureGram را فعال کن.',
-    on:'محافظت روشن است', off:'محافظت خاموش است', noModel:'مدل‌های لازم هنوز دانلود نشده‌اند', downloadModels:'دانلود مدل‌های لازم (حدود ۳۰ مگابایت)', downloading:'در حال دانلود و بررسی مدل‌ها',
+    on:'محافظت روشن است', off:'محافظت خاموش است', noModel:'مدل‌های لازم هنوز دانلود نشده‌اند', downloadModels:'دانلود مدل‌های لازم (آرشیو مدل تصویر حدود ۱۰۰ مگابایت)', downloading:'در حال دانلود و بررسی مدل‌ها',
     old:'برای بررسی صفحه به اندروید ۱۱ یا بالاتر نیاز است', noAccess:'مجوز دسترسی‌پذیری لازم است',
     grant:'فعال‌سازی دسترسی', start:'روشن‌کردن محافظت', stop:'خاموش‌کردن محافظت', count:'محتواهای پوشانده‌شده',
     instagram:'اکسپلور: پوشاندن محتوای نامناسب با اسکرین‌کپچر. ریلز: خروج از اینستاگرام و نمایش دکمه بازکردن دوباره. یوتیوب: پوشاندن محتوا.',
@@ -16,7 +16,7 @@ const T = {
   },
   en: {
     home:'Home', filters:'Filters', perms:'Permissions', privacy:'Privacy', about:'About', demo:'Cover demo', demoDesc:'Preview the matte cover without Instagram or YouTube', demoUnavailable:'Enable PureGram accessibility first to run the demo.',
-    on:'Protection is on', off:'Protection is off', noModel:'Required models have not been downloaded yet', downloadModels:'Download required models (about 30 MB)', downloading:'Downloading and verifying models',
+    on:'Protection is on', off:'Protection is off', noModel:'Required models have not been downloaded yet', downloadModels:'Download required models (image model archive about 100 MB)', downloading:'Downloading and verifying models',
     old:'Screen scanning requires Android 11 or later', noAccess:'Accessibility permission required',
     grant:'Enable accessibility', start:'Turn protection on', stop:'Turn protection off', count:'Covered items',
     instagram:'Explore: cover flagged content using screen capture. Reels: leave Instagram and show a clear reopen button. YouTube: cover flagged content.',
@@ -53,6 +53,7 @@ function renderSetup(s,t){
       <p>${status(s.model)} ${modelLabel}</p>
       ${!s.modelDownloading&&(!s.model||!s.ocrModels)?'<button id="setupDownload" class="primary">'+t.downloadModels+'</button>':''}
       ${s.modelDownloading?'<p class="hint">'+t.downloading+': '+s.modelProgress+'%</p>':''}
+      ${s.modelError&&!s.modelDownloading?'<p class="bad">'+s.modelError+'</p>':''}
       <p>${status(s.ocrModels)} ${ocrLabel} ${s.ocrModels?'':(lang==='fa'?'(خواندن متن در دسترس نیست؛ فیلتر تصویر همچنان قابل استفاده است)':'(text reading unavailable; image filtering can still work)')}</p>
       <p>${status(s.access)} ${accessLabel}</p>
       <p class="hint">${explain}</p>
@@ -97,6 +98,6 @@ document.addEventListener('change',e=>{
 render();
 
 let lastSetupState='';
-setInterval(()=>{const s=JSON.parse(Native.state());if(!s.setupComplete){const key=[s.model,s.modelDownloading,s.modelProgress,s.access].join(':');if(key!==lastSetupState){lastSetupState=key;render()}}},1200);
+setInterval(()=>{const s=JSON.parse(Native.state());if(!s.setupComplete){const key=[s.model,s.modelDownloading,s.modelProgress,s.access,s.modelError].join(':');if(key!==lastSetupState){lastSetupState=key;render()}}},1200);
 window.addEventListener('focus',()=>render());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
