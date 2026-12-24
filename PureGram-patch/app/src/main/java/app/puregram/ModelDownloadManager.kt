@@ -213,10 +213,9 @@ object ModelDownloadManager {
             total += n
             if (total > maxBytes) throw IllegalStateException("download exceeded size limit")
             output.write(buffer, 0, n)
-            if (announced > 0) {
-              val fraction = (total.toDouble() / announced.toDouble()).coerceIn(0.0, 1.0)
-              progress = (from + ((to - from) * fraction)).toInt()
-            }
+            val denominator = if (announced > 0) announced else maxBytes.toLong()
+            val fraction = (total.toDouble() / denominator.toDouble()).coerceIn(0.0, 0.98)
+            progress = (from + ((to - from) * fraction)).toInt()
           }
           output.fd.sync()
         }
