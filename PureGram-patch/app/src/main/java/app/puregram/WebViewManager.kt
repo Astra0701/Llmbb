@@ -7,11 +7,13 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import org.json.JSONObject
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** The bridge is safe because this WebView only loads bundled local assets. */
 class WebViewManager(private val activity: Activity, private val web: WebView) {
   private val prefs = FilterPreferences(activity)
   private val permissions = PermissionManager(activity)
+  private val downloadRequested = AtomicBoolean(false)
   private val modelOk: Boolean get() = ModelDownloadManager.available(activity)
   private val ocrModelsOk: Boolean get() =
     ModelDownloadManager.ocrAvailable(activity) &&
@@ -48,17 +50,23 @@ class WebViewManager(private val activity: Activity, private val web: WebView) {
     .put("androidVersion", Build.VERSION.RELEASE)
     .put("model", modelOk)
     .put("ocrModels", ocrModelsOk)
-    .put("modelDownloading", ModelDownloadManager.isDownloading)
+    .put("modelDownloading", ModelDownloadManager.isDownloading || downloadRequested.get())
     .put("modelProgress", ModelDownloadManager.progress)
+    .put("modelError", ModelDownloadManager.lastError)
     .put("setupComplete", prefs.setupComplete)
     .put("demoAvailable", permissions.accessibilityOn())
     .toString()
 
   @JavascriptInterface
   fun downloadModels() {
+    if (!downloadRequested.compareAndSet(false, true)) return
     Thread {
-      ModelDownloadManager.ensureModels(activity.applicationContext)
-      activity.runOnUiThread { web.evaluateJavascript("render()", null) }
+      try {
+        ModelDownloadManager.ensureModels(activity.applicationContext)
+      } finally {
+        downloadRequested.set(false)
+        activity.runOnUiThread { web.evaluateJavascript("render()", null) }
+      }
     }.start()
   }
 
